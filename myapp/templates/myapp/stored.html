@@ -1,0 +1,407 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tuggable Lamp 💡 - Tamper Detection</title>
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+
+
+  <style>
+* {
+  font-family: 'Inter', sans-serif;
+}
+
+.container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            text-align: center;
+        }
+
+        input {
+            padding: 10px;
+            width: 250px;
+            margin: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #26882a;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1f6f22;
+        }
+
+        button:disabled {
+            background: grey;
+            cursor: not-allowed;
+        }
+
+        img {
+            margin-top: 20px;
+            max-width: 300px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #26882a;
+          }
+
+        .error {
+            color: red;
+            margin-top: 15px;
+        }
+
+        /* 🔥 LOADER */
+        .loader {
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #26882a;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-top: 20px;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+
+
+
+*,
+*:after,
+*:before {
+  box-sizing: border-box;
+}
+
+
+
+
+/* === Body Layout === */
+body {
+            font-family: Inter;
+            background: #ffffff;
+            margin: 0;
+        }
+
+/* === Navbar === */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 10%;
+  background: #E3ECE8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0rem 3rem;
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.05);
+  z-index: 1000;
+  
+}
+
+nav .logo {
+  font-size: 1.6rem;
+  font-weight: bold;
+  background: linear-gradient(45deg, #26882a, #26882a);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 1.5px;
+}
+nav .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+.nav-logo {
+  height: 46px;
+  border-radius: 6px;
+  margin-top: -3px;
+}
+
+
+nav ul {
+  list-style: none;
+  display: flex;
+  gap: 2rem;
+}
+
+nav ul li {
+  position: relative;
+}
+
+nav ul li a {
+  text-decoration: none;
+  color: #000000;
+  font-weight: 500;
+  transition: color 0.3s;
+}
+
+nav ul li a:hover {
+  color: #26882a;
+}
+
+/* Dropdown Menu */
+nav ul li ul {
+  display: none;
+  position: absolute;
+  top: 2rem;
+  left: 0;
+  background: #26882a;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  box-shadow: 0 0 10px rgba(255,255,255,0.1);
+}
+nav ul li:hover ul {
+  display: block;
+}
+nav ul li ul li {
+  margin: 0.5rem 0;
+}
+nav ul li ul li a {
+  color: #ccc;
+}
+nav ul li ul li a:hover {
+  color: #26882a;
+}
+
+
+
+
+
+/* === Footer === */
+footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #E3ECE8;
+  padding: 1rem 3rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #000000;
+  font-size: 0.9rem;
+  box-shadow: 0 -4px 15px rgba(255,255,255,0.05);
+}
+footer .socials a {
+  color: #26882a;
+  text-decoration: none;
+  margin: 0 0.5rem;
+  font-weight: bold;
+}
+footer .socials a:hover {
+  color: #000000;
+}
+/* Drag & Drop */
+#dropZone {
+  border: 2px dashed #26882a;
+  padding: 1.5rem;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.3s
+  
+}
+#dropZone:hover {
+  background: #E3ECE8;
+}
+/* Drag & Drop text color */
+#dropZone p {
+  color: #000000;
+}
+
+
+/* Loader */
+#loader {
+  margin: 20px auto;
+  border: 4px solid #26882a;
+  border-top: 4px solid #26882a;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+}
+.hidden {
+  display: none;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Fade Animation */
+.fade-in {
+  animation: fadeIn 0.6s ease-in-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Before/After Slider */
+.image-compare {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.image-compare img {
+  width: 100%;
+  display: block;
+}
+.overlay-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  overflow: hidden;
+}
+.slider {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 4px;
+  height: 100%;
+  background: #26882a;
+  cursor: ew-resize;
+}
+
+/* Download Buttons */
+.download-btn {
+  margin-top: 30px;
+  padding: 8px 15px;
+  background: #26882a;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  color: rgb(255, 255, 255);
+  
+}
+.download-btn:hover {
+  background: #26882a;
+}
+
+
+  </style>
+</head>
+
+<body>
+
+  <!-- 🌟 Navbar -->
+  <nav>
+    <div class="logo">
+  <img src="{% static 'images/logo.png' %}" alt="Logo" class="nav-logo">
+  <span>TamperVision</span>
+</div>
+
+    <ul>
+      <ul>
+  <li><a href="{% url 'lamp_page' %}">Home</a></li>
+  <li><a href="{% url 'stored_page' %}">Stored</a></li>
+      <li>
+        <a href="#">About Us</a>
+        <ul>
+          <li><a href="#">We are an AI-driven project detecting tampered images using deep learning.</a></li>
+          <li><a href="#">Our mission is to protect digital authenticity and truth.</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#">Contact Us</a>
+        <ul>
+          <li><a href="#">📧 support@tampervision.ai</a></li>
+          <li><a href="#">📞 +91 98765 43210</a></li>
+          <li><a href="#">📍 Chennai, India</a></li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+
+    <div class="container">
+      <h2>Retrieve Image from Blockchain</h2>
+       
+
+        <form method="POST" action="{% url 'retrieve' %}" onsubmit="showLoader()">
+            {% csrf_token %}
+            
+            <input type="number" name="id" placeholder="Enter Image ID" required>
+            <br>
+
+            <button type="submit" id="submitBtn">Get Image</button>
+        </form>
+
+        <!-- 🔥 LOADING SPINNER -->
+        <div id="loader" class="loader"></div>
+
+        {% if retrieved_image %}
+            <h3>Image ID: {{ image_id }}</h3>
+            <img src="{{ retrieved_image }}">
+        {% endif %}
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+    </div>
+
+
+  
+
+
+  <!-- ⚡ Footer -->
+  <footer>
+    <div>&copy; 2025 TamperVision | Securing Digital Truth</div>
+    <div class="socials">
+      <a href="#">LinkedIn</a> |
+      <a href="#">GitHub</a> |
+      <a href="#">Twitter</a>
+    </div>
+    <div>📧 contact@tampervision.ai | 📞 +91 91234 56789</div>
+  </footer>
+
+  <!-- === Scripts remain unchanged === -->
+  <script src='https://unpkg.com/gsap@3/dist/gsap.min.js'></script>
+  <script src='https://unpkg.com/gsap@3/dist/Draggable.min.js'></script>
+  <script src='https://assets.codepen.io/16327/MorphSVGPlugin3.min.js'></script>
+  <!-- your existing script below remains unchanged -->
+
+  
+<script>
+// === CSRF Utility ===
+function showLoader() {
+            document.getElementById("loader").style.display = "block";
+
+            let btn = document.getElementById("submitBtn");
+            btn.innerText = "Loading...";
+            btn.disabled = true;
+        }
+
+
+</script>
+
+</body>
+</html>
+

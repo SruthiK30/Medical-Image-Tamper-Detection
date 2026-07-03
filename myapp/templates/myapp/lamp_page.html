@@ -1,0 +1,995 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tuggable Lamp 💡 - Tamper Detection</title>
+  <link rel="stylesheet" href="https://public.codepenassets.com/css/normalize-5.0.0.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+
+
+  <style>
+* {
+  font-family: 'Inter', sans-serif;
+}
+
+
+
+
+*,
+*:after,
+*:before {
+  box-sizing: border-box;
+}
+
+
+
+/* === Root variables === */
+:root {
+  --cord: hsl(210, 0%, calc((40 + (var(--on, 0) * 50)) * 1%));
+  --opening: hsl(50, calc((10 + (var(--on, 0) * 80)) * 1%), calc((20 + (var(--on, 0) * 70)) * 1%));
+  --feature: #0a0a0a;
+  --accent: 210;
+  --tongue: #e06952;
+  --base-top: hsl(var(--accent), 0%, calc((40 + (var(--on, 0) * 40)) * 1%));
+  --base-side: hsl(var(--accent), 0%, calc((20 + (var(--on, 0) * 40)) * 1%));
+  --post: hsl(var(--accent), 0%, calc((20 + (var(--on, 0) * 40)) * 1%));
+  --b-1: hsla(45, 0%, 50%, 0.85);
+  --b-2: hsla(45, 0%, 20%, 0.25);
+  --b-3: hsla(45, 0%, 20%, 0.5);
+  --b-4: hsla(45, 0%, 20%, 0.25);
+  --l-1: hsla(45, 20%, 50%, 0.85);
+  --l-2: hsla(45, 20%, 50%, 0.85);
+  --shade-hue: 320;
+  --t-1: hsl(var(--shade-hue), 20%, 30%);
+  --t-2: hsl(var(--shade-hue), 20%, 20%);
+  --t-3: hsl(var(--shade-hue), 20%, 10%);
+}
+
+
+/* === Body Layout === */
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #ffffff;
+  color: white;
+  overflow-x: hidden;
+  flex-direction: row;
+  flex-wrap: wrap;
+  padding-top: 30px;
+  padding-bottom: 100px;
+}
+
+/* === Navbar === */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 3rem;
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.05);
+  z-index: 1000;
+  
+}
+
+nav .logo {
+  font-size: 1.6rem;
+  font-weight: bold;
+  background: linear-gradient(45deg, #26882a, #26882a);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 1.5px;
+}
+nav .logo {
+  display: flex;
+  align-items: center;
+  gap: 0px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+.nav-logo {
+  height: 56px;
+  border-radius: 6px;
+}
+
+
+nav ul {
+  list-style: none;
+  display: flex;
+  gap: 2rem;
+}
+
+nav ul li {
+  position: relative;
+}
+
+nav ul li a {
+  text-decoration: none;
+  color: #000000;
+  font-weight: 500;
+  transition: color 0.3s;
+}
+
+nav ul li a:hover {
+  color: #26882a;
+}
+
+/* Dropdown Menu */
+nav ul li ul {
+  display: none;
+  position: absolute;
+  top: 2rem;
+  left: 0;
+  background: #26882a;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  box-shadow: 0 0 10px rgba(255,255,255,0.1);
+}
+nav ul li:hover ul {
+  display: block;
+}
+nav ul li ul li {
+  margin: 0.5rem 0;
+}
+nav ul li ul li a {
+  color: #ccc;
+}
+nav ul li ul li a:hover {
+  color: #26882a;
+}
+
+/* === Lamp + Upload === */
+.lamp-container {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+}
+.lamp {
+  display: none;
+  height: 60vmin;
+  overflow: visible !important;
+  transform: translateX(-131px);
+}
+.cord {
+  stroke: var(--cord);
+}
+.cord--rig { display: none; }
+.lamp__tongue { fill: var(--tongue); }
+.lamp__hit { cursor: pointer; opacity: 0; }
+.lamp__feature { fill: var(--feature); }
+.lamp__stroke { stroke: var(--feature); }
+.lamp__mouth, .lamp__light { opacity: var(--on, 0); }
+.shade__opening { fill: var(--opening); }
+.shade__opening-shade { opacity: calc(1 - var(--on, 0)); }
+.post__body { fill: var(--post); }
+.base__top { fill: var(--base-top); }
+.base__side { fill: var(--base-side); }
+.top__body { fill: var(--t-3); }
+
+#upload-container {
+  flex: 1;
+  max-width: 400px;
+  margin-right: 210px;
+  background: #E3ECE8;
+  padding: 2rem;
+  border-radius: 1rem;
+  box-shadow: 0 0 20px rgba(255,255,255,0.05);
+  text-align: center;
+  margin-bottom: 5rem;
+}
+#upload-container h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  color: #000000;
+}
+
+/* === Glow effect when lamp is ON === */
+#upload-container.glow {
+  box-shadow: 0 0 25px 8px rgba(148, 203, 161, 0.63);
+  border: 2px solid #E3ECE8;
+  transition: box-shadow 0.3s ease-in-out, border 0.3s ease-in-out;
+}
+
+#imageInput {
+  background: #6abb6c;
+  border: 1px solid #333;
+  padding: 0.5rem;
+  border-radius: 8px;
+  color: white;
+  width: 100%;
+  margin-bottom: 1rem;
+}
+#result {
+  margin-top: 1.5rem;
+  font-size: 1rem;
+}
+#result img {
+  margin-top: 1rem;
+  max-width: 100%;
+  border-radius: 10px;
+  border: 2px solid #26882a;
+}
+/* Result Section Text Color */
+#result h3,
+#result h4
+ {
+  color: #000000 !important;
+}
+
+
+/* === Info Section === */
+.info-section {
+  width: 100%;
+  text-align: center;
+  padding: 1rem 2rem;
+  background: #E9EFEA;
+  margin-top: 1rem;
+  margin-bottom: 4rem;
+}
+.info-section h3 {
+  font-size: 1.8rem;
+  color: #26882a;
+  margin-bottom: 1rem;
+}
+.info-section p {
+  font-size: 1.1rem;
+  max-width: 2000px;
+  margin: 0 auto;
+  color: #060606;
+  line-height: 1.9;
+}
+/* Info Section Layout */
+.info-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3rem;
+  max-width: 2000px;
+  margin: 0 auto;
+  margin-left: 4rem;
+}
+
+/* Image Styling */
+.info-image img {
+  width: 220px;
+  height: auto;
+  margin-right: 8rem;
+  
+}
+
+/* Text Styling */
+.info-text {
+  max-width: 800px;
+  text-align: left;
+}
+
+/* Responsive (Mobile Friendly) */
+@media (max-width: 768px) {
+  .info-content {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .info-text {
+    text-align: center;
+  }
+}
+
+
+/* === Incident Slideshow Section === */
+.incident-section {
+  width: 100%;
+  background: #E3ECE8;
+  padding: 3rem 2rem;
+  color: #fff;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  margin-top: 3rem;
+}
+
+.incident-slide {
+  display: none;
+  animation: fadeEffect 1.5s ease-in-out;
+}
+
+.incident-slide h3 {
+  color: #26882a;
+  font-size: 1.7rem;
+  margin-bottom: 2rem;
+}
+
+.incident-slide p {
+  font-size: 1.1rem;
+  color: #000000;
+  max-width: 800px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+@keyframes fadeEffect {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+
+
+/* === Footer === */
+footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: #E3ECE8;
+  padding: 1rem 3rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #000000;
+  font-size: 0.9rem;
+  box-shadow: 0 -4px 15px rgba(255,255,255,0.05);
+}
+footer .socials a {
+  color: #26882a;
+  text-decoration: none;
+  margin: 0 0.5rem;
+  font-weight: bold;
+}
+footer .socials a:hover {
+  color: #000000;
+}
+/* Drag & Drop */
+#dropZone {
+  border: 2px dashed #26882a;
+  padding: 1.5rem;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: 0.3s
+  
+}
+#dropZone:hover {
+  background: #E3ECE8;
+}
+/* Drag & Drop text color */
+#dropZone p {
+  color: #000000;
+}
+
+
+/* Loader */
+#loader {
+  margin: 20px auto;
+  border: 4px solid #26882a;
+  border-top: 4px solid #26882a;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+}
+.hidden {
+  display: none;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Fade Animation */
+.fade-in {
+  animation: fadeIn 0.6s ease-in-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Before/After Slider */
+.image-compare {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.image-compare img {
+  width: 100%;
+  display: block;
+}
+.overlay-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 50%;
+  overflow: hidden;
+}
+.slider {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 4px;
+  height: 100%;
+  background: #26882a;
+  cursor: ew-resize;
+}
+
+/* Download Buttons */
+.download-btn {
+  margin-top: 30px;
+  padding: 8px 15px;
+  background: #26882a;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  color: rgb(255, 255, 255);
+  
+}
+.download-btn:hover {
+  background: #26882a;
+}
+/* 🔥 TOAST POPUP */
+#toast {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  min-width: 250px;
+  max-width: 350px;
+  padding: 15px 20px;
+  border-radius: 8px;
+  color: white;
+  font-weight: 500;
+  z-index: 2000;
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: all 0.4s ease;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+/* STATES */
+.toast-success {
+  background: #26882a;
+}
+
+.toast-error {
+  background: #e74c3c;
+}
+
+.toast-warning {
+  background: #f39c12;
+}
+
+/* SHOW */
+#toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+  </style>
+</head>
+
+<body>
+
+  <div id="toast"></div>
+
+  <!-- 🌟 Navbar -->
+  <nav>
+    <div class="logo">
+  <img src="{% static 'images/logo.png' %}" alt="Logo" class="nav-logo">
+  <span>TamperVision</span>
+</div>
+
+    <ul>
+      <li><a href="#">Home</a></li>
+      <li><a href="{% url 'stored_page' %}">Stored</a></li>
+      <li>
+        <a href="#">About Us</a>
+        <ul>
+          <li><a href="#">We are an AI-driven project detecting tampered images using deep learning.</a></li>
+          <li><a href="#">Our mission is to protect digital authenticity and truth.</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#">Contact Us</a>
+        <ul>
+          <li><a href="#">📧 support@tampervision.ai</a></li>
+          <li><a href="#">📞 +91 98765 43210</a></li>
+          <li><a href="#">📍 Chennai, India</a></li>
+        </ul>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="info-section">
+  <div class="info-content">
+
+    <div class="info-image">
+      <img src="{% static 'images/ques.png' %}" alt="Tamper Question">
+    </div>
+
+    <div class="info-text">
+      <h3>Why Tamper Detection Matters</h3>
+      <p>
+        <b>Digital image tampering</b> threatens truth, authenticity, and trust in the online world.
+        Our AI-powered tamper detection ensures integrity in journalism, legal investigations,
+        and social media verification — protecting you from misinformation and manipulation.
+      </p>
+    </div>
+
+  </div>
+</div>
+
+  
+  <!-- 🔆 Lamp Container -->
+  <div class="lamp-container">
+  <form>
+    <input type="radio" id="on" name="status" value="on">
+    <label for="on"></label>
+    <input type="radio" id="off" name="status" value="off">
+    <label for="off"></label>
+
+    <svg class="lamp" viewBox="0 0 333 484" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g class="lamp__shade shade">
+        <ellipse class="shade__opening" cx="165" cy="220" rx="130" ry="20"/>
+        <ellipse class="shade__opening-shade" cx="165" cy="220" rx="130" ry="20" fill="url(#opening-shade)"/>
+      </g>
+      <g class="lamp__base base">
+        <path class="base__side" d="M165 464c44.183 0 80-8.954 80-20v-14h-22.869c-14.519-3.703-34.752-6-57.131-6-22.379 0-42.612 2.297-57.131 6H85v14c0 11.046 35.817 20 80 20z" />
+        <path d="M165 464c44.183 0 80-8.954 80-20v-14h-22.869c-14.519-3.703-34.752-6-57.131-6-22.379 0-42.612 2.297-57.131 6H85v14c0 11.046 35.817 20 80 20z" fill="url(#side-shading)"/>
+        <ellipse class="base__top" cx="165" cy="430" rx="80" ry="20"/>
+        <ellipse cx="165" cy="430" rx="80" ry="20" fill="url(#base-shading)"/>
+      </g>
+      <g class="lamp__post post">
+        <path class="post__body" d="M180 142h-30v286c0 3.866 6.716 7 15 7 8.284 0 15-3.134 15-7V142z" />
+        <path d="M180 142h-30v286c0 3.866 6.716 7 15 7 8.284 0 15-3.134 15-7V142z" fill="url(#post-shading)"/>
+      </g>
+      <g class="lamp__cords cords">
+        <path class="cord cord--rig" d="M124 187.033V347" stroke-width="6" stroke-linecap="round" />
+        <path class="cord cord--rig" d="M124 187.023s17.007 21.921 17.007 34.846c0 12.925-11.338 23.231-17.007 34.846-5.669 11.615-17.007 21.921-17.007 34.846 0 12.925 17.007 34.846 17.007 34.846" stroke-width="6" stroke-linecap="round" />
+        <path class="cord cord--rig" d="M124 187.017s-21.259 17.932-21.259 30.26c0 12.327 14.173 20.173 21.259 30.26 7.086 10.086 21.259 17.933 21.259 30.26 0 12.327-21.259 30.26-21.259 30.26" stroke-width="6" stroke-linecap="round" />
+        <path class="cord cord--rig" d="M124 187s29.763 8.644 29.763 20.735-19.842 13.823-29.763 20.734c-9.921 6.912-29.763 8.644-29.763 20.735S124 269.939 124 269.939" stroke-width="6" stroke-linecap="round" />
+        <path class="cord cord--rig" d="M124 187.029s-10.63 26.199-10.63 39.992c0 13.794 7.087 26.661 10.63 39.992 3.543 13.331 10.63 26.198 10.63 39.992 0 13.793-10.63 39.992-10.63 39.992" stroke-width="6" stroke-linecap="round" />
+        <path class="cord cord--rig" d="M124 187.033V347" stroke-width="6" stroke-linecap="round" />
+        <line class="cord cord--dummy" x1="124" y2="348" x2="124" y1="190" stroke-width="6"  stroke-linecap="round"/>
+      </g>
+      <path class="lamp__light" d="M290.5 193H39L0 463.5c0 11.046 75.478 20 165.5 20s167-11.954 167-23l-42-267.5z" fill="url(#light)"/>
+      <g class="lamp__top top">
+        <path class="top__body" fill-rule="evenodd" clip-rule="evenodd" d="M164.859 0c55.229 0 100 8.954 100 20l29.859 199.06C291.529 208.451 234.609 200 164.859 200S38.189 208.451 35 219.06L64.859 20c0-11.046 44.772-20 100-20z" />
+        <path class="top__shading" fill-rule="evenodd" clip-rule="evenodd" d="M164.859 0c55.229 0 100 8.954 100 20l29.859 199.06C291.529 208.451 234.609 200 164.859 200S38.189 208.451 35 219.06L64.859 20c0-11.046 44.772-20 100-20z" fill="url(#top-shading)"/>
+      </g>
+      <g class="lamp__face face">
+        <g class="lamp__mouth">
+          <path d="M165 178c19.882 0 36-16.118 36-36h-72c0 19.882 16.118 36 36 36z" fill="#141414"/>
+          <clipPath class="lamp__feature" id="mouth" x="129" y="142" width="72" height="36">
+            <path d="M165 178c19.882 0 36-16.118 36-36h-72c0 19.882 16.118 36 36 36z" fill="#141414"/>
+          </clipPath>
+          <g clip-path="url(#mouth)">
+            <circle class="lamp__tongue" cx="179.4" cy="172.6" r="18"/>
+          </g>
+        </g>
+        <g class="lamp__eyes">
+          <path class="lamp__eye lamp__stroke" d="M115 135c0-5.523-5.82-10-13-10s-13 4.477-13 10" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="lamp__eye lamp__stroke" d="M241 135c0-5.523-5.82-10-13-10s-13 4.477-13 10" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </g>
+      <defs>
+        <linearGradient id="opening-shade" x1="35" y1="220" x2="295" y2="220" gradientUnits="userSpaceOnUse">
+          <stop/>
+          <stop offset="1" stop-color="var(--shade)" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="base-shading" x1="85" y1="444" x2="245" y2="444" gradientUnits="userSpaceOnUse">
+          <stop stop-color="var(--b-1)"/>
+          <stop offset="0.8" stop-color="var(--b-2)" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="side-shading" x1="119" y1="430" x2="245" y2="430" gradientUnits="userSpaceOnUse">
+          <stop stop-color="var(--b-3)"/>
+          <stop offset="1" stop-color="var(--b-4)" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="post-shading" x1="150" y1="288" x2="180" y2="288" gradientUnits="userSpaceOnUse">
+          <stop stop-color="var(--b-1)"/>
+          <stop offset="1" stop-color="var(--b-2)" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="light" x1="165.5" y1="218.5" x2="165.5" y2="483.5" gradientUnits="userSpaceOnUse">
+          <stop stop-color="var(--l-1)" stop-opacity=".2"/>
+          <stop offset="1" stop-color="var(--l-2)" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="top-shading" x1="56" y1="110" x2="295" y1="110" gradientUnits="userSpaceOnUse">
+          <stop stop-color="var(--t-1)" stop-opacity=".8"/>
+          <stop offset="1" stop-color="var(--t-2)" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <circle class="lamp__hit" cx="124" cy="347" r="66" fill="#C4C4C4" fill-opacity=".1"/>
+    </svg>
+  </form>
+</div>
+<!-- End Lamp Container -->
+
+  <!-- Right side upload container -->
+<div id="upload-container">
+  <h2>Image Tamper Detection</h2>
+
+  <form id="uploadForm" enctype="multipart/form-data" method="POST">
+    {% csrf_token %}
+    
+    <div id="dropZone">
+      <p>Drag & Drop Image Here</p>
+      <p>or</p>
+      <input type="file" id="imageInput" name="image" accept="image/*" required>
+    </div>
+  </form>
+
+
+
+
+
+
+<!-- 🔼 END -->
+
+ <div id="loader" class="hidden"></div>
+
+  <div id="result"></div>
+
+  {% if retrieved_image %}
+  <h3 style="color:#000;">Retrieved Image</h3>
+  <img src="{{ retrieved_image }}" width="300">
+{% endif %}
+</div>
+
+  
+
+  <!-- 🧩 Real-World Tampering Incidents Slideshow -->
+<div class="incident-section">
+  <div class="incident-slide fade">
+    <h3>🧠 CT-GAN Tumor Injection/Removal (2019)</h3>
+    <p>Researchers demonstrated a deepfake medical attack called <b>CT-GAN</b>, where tumors were digitally added or removed from CT scans.  
+    The manipulation successfully <b>fooled 99% of radiologists</b> and <b>bypassed AI diagnostic systems</b> — proving how vulnerable medical imaging can be to tampering.</p>
+  </div>
+
+  <div class="incident-slide fade">
+    <h3>💾 500M+ Exposed PACS Images (2021)</h3>
+    <p>In 2021, over <b>500 million medical images</b> stored on unsecured PACS servers were exposed online — without encryption or authentication.  
+    This massive data leak allowed <b>direct access to patient scans</b>, making them vulnerable to <b>fraud, tampering, and identity misuse</b>.</p>
+  </div>
+</div>
+
+
+  <!-- ⚡ Footer -->
+  <footer>
+    <div>&copy; 2025 TamperVision | Securing Digital Truth</div>
+    <div class="socials">
+      <a href="#">LinkedIn</a> |
+      <a href="#">GitHub</a> |
+      <a href="#">Twitter</a>
+    </div>
+    <div>📧 contact@tampervision.ai | 📞 +91 91234 56789</div>
+  </footer>
+
+  <!-- === Scripts remain unchanged === -->
+  <script src='https://unpkg.com/gsap@3/dist/gsap.min.js'></script>
+  <script src='https://unpkg.com/gsap@3/dist/Draggable.min.js'></script>
+  <script src='https://assets.codepen.io/16327/MorphSVGPlugin3.min.js'></script>
+  <!-- your existing script below remains unchanged -->
+
+  
+<script>
+// === CSRF Utility ===
+function getCookie(name) {
+  let cookieValue = null;
+  if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+              cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+              break;
+          }
+      }
+  }
+  return cookieValue;
+}
+function speakResult(message) {
+  // Stop any previous speech
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(message);
+  speech.rate = 1;      // Speed
+  speech.pitch = 1;     // Tone
+  speech.volume = 100;    // Volume
+  speech.lang = "en-US";
+
+  window.speechSynthesis.speak(speech);
+}
+
+
+// === Upload + Prediction Trigger ===
+// === Upload + Prediction Trigger ===
+// === Upload + Prediction Trigger ===
+async function triggerPrediction() {
+  const form = document.getElementById('uploadForm');
+  const formData = new FormData(form);
+  const resultDiv = document.getElementById('result');
+  const loader = document.getElementById('loader');
+
+  loader.classList.remove("hidden");
+  resultDiv.innerHTML = "";
+
+  try {
+    const response = await fetch("", {
+      method: "POST",
+      headers: { "X-CSRFToken": getCookie("csrftoken") },
+      body: formData
+    });
+
+    if (!response.ok) throw new Error("Server error");
+
+    const data = await response.json();
+    if (data.error) {
+  resultDiv.innerHTML = `<p style="color:red;">${data.error}</p>`;
+  return;
+}
+    loader.classList.add("hidden");
+
+    let html = `
+      <div class="fade-in">
+        <h3>${data.label}</h3>
+        <p style="color:#000000"><b>Confidence:</b> ${data.confidence}%</p>
+    `;
+
+    let speechMessage = "";
+
+    if (data.label === "Tampered") {
+
+      speechMessage = "Analysis completed.The image is tampered.";
+
+      html += `
+        <p style="color:#ff4c4c;font-weight:bold;">
+          Tampered Area: ${data.tampered_percent}%
+        </p>
+
+        <h4 style="margin-top:15px;color:#000000;">Detected Tampered Regions</h4>
+        <img src="${data.overlay_url}" 
+             style="margin-top:10px; border-radius:10px; max-width:100%;">
+
+        <h4 style="margin-top:20px;color:#000000;">Mask</h4>
+        <img src="${data.mask_url}" 
+             style="margin-top:10px; border-radius:10px; max-width:100%;">
+
+        <br>
+
+        <a href="${data.overlay_url}" download>
+          <button class="download-btn">Download Result</button>
+        </a>
+
+        <a href="${data.mask_url}" download>
+          <button class="download-btn">Download Mask</button>
+        </a>
+      `;
+    } else {
+
+  speechMessage = "Analysis completed. The image is authentic.";
+
+  html += `
+    <h4 style="margin-top:15px;color:#000000;">Authentic Image</h4>
+    <img src="${data.original_url}" 
+         style="margin-top:10px; border-radius:10px; max-width:100%;">
+  `;
+
+  // 🔥 CHECK BLOCKCHAIN SUCCESS
+ if (data.message === "Stored Successfully") {
+
+  showToast("✅ Image stored in Blockchain", "success");
+
+  html += `
+    <div style="margin-top:15px; color:green;">
+      <p><b>Stored Successfully</b></p>
+      <p><b>Image ID:</b> ${data.image_id}</p>
+    </div>
+  `;
+}
+else if (data.message === "Image already exists") {
+
+  showToast("⚠️ Image already exists in Blockchain", "warning");
+
+  html += `
+    <div style="margin-top:15px; color:orange;">
+      <p><b>Image already exists</b></p>
+      <p><b>Image ID:</b> ${data.image_id}</p>
+    </div>
+  `;
+}
+else {
+
+  showToast("❌ Blockchain storage failed", "error");
+
+  html += `
+    <div style="margin-top:15px; color:red;">
+      <p><b>Blockchain storage failed</b></p>
+    </div>
+  `;
+}
+}
+    html += `</div>`;
+
+    // 1️⃣ Show result immediately
+    resultDiv.innerHTML = html;
+
+    // 2️⃣ Force browser to render before speaking
+    requestAnimationFrame(() => {
+      window.speechSynthesis.cancel();
+      const speech = new SpeechSynthesisUtterance(speechMessage);
+      speech.rate = 1;
+      speech.pitch = 1;
+      speech.volume = 1;
+      speech.lang = "en-US";
+      window.speechSynthesis.speak(speech);
+    });
+
+  } catch (error) {
+    loader.classList.add("hidden");
+    resultDiv.innerHTML = "<p style='color:red;'>Error processing image.</p>";
+  }
+}
+
+// === Lamp Animation Logic ===
+const { gsap, gsap: { registerPlugin, set, to, timeline }, MorphSVGPlugin, Draggable } = window;
+registerPlugin(MorphSVGPlugin);
+
+const AUDIO = { CLICK: new Audio('https://assets.codepen.io/605876/click.mp3') };
+const ON = document.querySelector('#on');
+const OFF = document.querySelector('#off');
+let startX, startY;
+const PROXY = document.createElement('div');
+const CORDS = gsap.utils.toArray('.cords path');
+const CORD_DURATION = 0.1;
+const HIT = document.querySelector('.lamp__hit');
+const DUMMY_CORD = document.querySelector('.cord--dummy');
+const ENDX = DUMMY_CORD.getAttribute('x2');
+const ENDY = DUMMY_CORD.getAttribute('y2');
+const RESET = () => { set(PROXY, { x: ENDX, y: ENDY }); };
+RESET();
+
+const STATE = { ON: false };
+gsap.set(['.cords', HIT], { x: -10 });
+gsap.set('.lamp__eye', { rotate: 180, transformOrigin: '50% 50%', yPercent: 50 });
+
+const CORD_TL = timeline({
+  paused: true,
+  onStart: async () => {
+    STATE.ON = !STATE.ON;
+    set(document.documentElement, { '--on': STATE.ON ? 1 : 0 });
+    set(document.documentElement, { '--shade-hue': gsap.utils.random(0, 359) });
+    set('.lamp__eye', { rotate: STATE.ON ? 0 : 180 });
+    set([DUMMY_CORD, HIT], { display: 'none' });
+    set(CORDS[0], { display: 'block' });
+    AUDIO.CLICK.play();
+    ON.checked = STATE.ON;
+    OFF.checked = !STATE.ON;
+
+    // 🔆 When light turns ON → trigger prediction
+    const uploadBox = document.getElementById('upload-container');
+
+if (STATE.ON) {
+  uploadBox.classList.add('glow'); // ✨ Turn ON glow
+  await triggerPrediction();
+} else {
+  uploadBox.classList.remove('glow'); // ❌ Turn OFF glow
+  document.getElementById('result').innerHTML = ""; 
+}
+
+  },
+  onComplete: () => {
+    set([DUMMY_CORD, HIT], { display: 'block' });
+    set(CORDS[0], { display: 'none' });
+    RESET();
+  }
+});
+
+for (let i = 1; i < CORDS.length; i++) {
+  CORD_TL.add(
+    to(CORDS[0], {
+      morphSVG: CORDS[i],
+      duration: CORD_DURATION,
+      repeat: 1,
+      yoyo: true
+    })
+  );
+}
+
+Draggable.create(PROXY, {
+  trigger: HIT,
+  type: 'x,y',
+  onPress: e => { startX = e.x; startY = e.y; },
+  onDrag: function () {
+    set(DUMMY_CORD, {
+      attr: { x2: this.x, y2: Math.max(400, this.y) }
+    });
+  },
+  onRelease: function (e) {
+    const DISTX = Math.abs(e.x - startX);
+    const DISTY = Math.abs(e.y - startY);
+    const TRAVELLED = Math.sqrt(DISTX * DISTX + DISTY * DISTY);
+    to(DUMMY_CORD, {
+      attr: { x2: ENDX, y2: ENDY },
+      duration: CORD_DURATION,
+      onComplete: () => {
+        if (TRAVELLED > 50) CORD_TL.restart();
+        else RESET();
+      }
+    });
+  }
+});
+
+gsap.set('.lamp', { display: 'block' });
+</script>
+<script>
+// === Incident Slideshow Logic ===
+let slideIndex = 0;
+showIncidents();
+
+function showIncidents() {
+  const slides = document.getElementsByClassName("incident-slide");
+  for (let i = 0; i < slides.length; i++) slides[i].style.display = "none";
+  slideIndex++;
+  if (slideIndex > slides.length) slideIndex = 1;
+  slides[slideIndex - 1].style.display = "block";
+  setTimeout(showIncidents, 2300); // ⏱ change every 7 seconds
+}
+
+const dropZone = document.getElementById("dropZone");
+const fileInput = document.getElementById("imageInput");
+
+dropZone.addEventListener("click", () => fileInput.click());
+
+dropZone.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  dropZone.style.background = "#2a3442";
+});
+
+dropZone.addEventListener("dragleave", () => {
+  dropZone.style.background = "";
+});
+
+dropZone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dropZone.style.background = "";
+  fileInput.files = e.dataTransfer.files;
+});
+
+function showToast(message, type) {
+  const toast = document.getElementById("toast");
+
+  toast.className = ""; // reset
+  toast.classList.add("show");
+
+  if (type === "success") toast.classList.add("toast-success");
+  else if (type === "error") toast.classList.add("toast-error");
+  else toast.classList.add("toast-warning");
+
+  toast.innerText = message;
+
+  // Auto hide
+  setTimeout(() => {
+    toast.classList.remove("show");
+  }, 3000);
+}
+
+
+
+</script>
+
+</body>
+
+
+</html>
+

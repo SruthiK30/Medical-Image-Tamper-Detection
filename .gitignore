@@ -1,0 +1,25 @@
+# Virtual Environment
+venv/
+
+# Python
+__pycache__/
+**/__pycache__/
+*.pyc
+
+# Database
+db.sqlite3
+
+# Model files
+*.pth
+
+# Media
+media/
+
+# Retrieved images
+retrieved/
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
